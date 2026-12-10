@@ -1,0 +1,5 @@
+# Architecture
+Browser (index.html + assets/js/dv-backend.js + dv-admin.js, supabase-js) -> Supabase (Auth email OTP, Postgres with RLS and SQL functions, Storage bucket candidate-photos).
+`dv-backend.js` replaces the prototype's login, data loading and vote submission. `dv-admin.js` replaces the prototype's admin/results/profile functions and adds the nomination, calendar, receipt, chain-check and security screens. Both override functions of the original inline script by name, so the original UI markup and CSS are untouched.
+Security-critical logic lives in SQL functions (`cast_vote`, `get_results`, `review_nomination`, ...). The front end only calls them with the anon key and the user's session.
+Secret ballot: `voter_status` (who, date only) and `ballots` (what, no voter column, no RLS policy, no grants) are unlinked. The `VOTE_CAST` audit entry has no actor. Hash chain: `hash = sha256(prev_hash || election || '|' || position || '|' || candidate || '|' || receipt)`, serialised per election with an advisory lock.
